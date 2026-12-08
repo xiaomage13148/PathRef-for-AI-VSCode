@@ -1,0 +1,20 @@
+{
+  "command.copy": "Copy AI",
+  "command.path": "Copy AI Path",
+  "command.anchor": "Copy AI Anchor",
+  "command.context": "Copy AI Context",
+  "command.wsl": "Copy AI Path (WSL)",
+  "command.tree": "Copy AI Tree",
+  "command.revision": "Copy Git Revision",
+  "command.gitInfo": "Copy Git Info",
+  "command.gitFiles": "Copy Git Changed Files",
+  "config.defaultAction": "Editor action used by Copy AI (Alt+P).",
+  "config.includeSelection": "Append selected text to Path and WSL Path only for selections on a single line.",
+  "config.wrapStart": "Add a wrapper character at the start of every non-blank output line.",
+  "config.wrapEnd": "Add a wrapper character at the end of every non-blank output line.",
+  "config.wrapper": "Wrapper text; blank uses the Chinese comma in Chinese VS Code and a regular comma otherwise.",
+  "config.showNotification": "Show a notification after copying.",
+  "config.treeDepth": "Maximum depth of a single-directory tree preview.",
+  "config.treeMaxNodes": "Maximum number of displayed tree nodes.",
+  "config.gitMaxCommits": "Maximum number of recent commits reachable from refs to load per repository."
+}

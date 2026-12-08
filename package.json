@@ -1,0 +1,259 @@
+{
+  "name": "pathref-for-ai",
+  "displayName": "PathRef for AI",
+  "description": "Copy absolute paths, source anchors, directory trees and Git references for AI.",
+  "publisher": "pathref-local",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Path and editor commands are available; Git commands require a trusted workspace."
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -p . -w",
+    "test": "npm run compile && node --test test/core.test.cjs test/git.test.cjs",
+    "test:host": "npm run compile && node test/run-host.cjs",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "pathref.copy",
+        "title": "%command.copy%",
+        "category": "PathRef"
+      },
+      {
+        "command": "pathref.copyPath",
+        "title": "%command.path%",
+        "category": "PathRef"
+      },
+      {
+        "command": "pathref.copyAnchor",
+        "title": "%command.anchor%",
+        "category": "PathRef"
+      },
+      {
+        "command": "pathref.copyContext",
+        "title": "%command.context%",
+        "category": "PathRef"
+      },
+      {
+        "command": "pathref.copyWslPath",
+        "title": "%command.wsl%",
+        "category": "PathRef"
+      },
+      {
+        "command": "pathref.explorer.path",
+        "title": "%command.path%",
+        "category": "PathRef"
+      },
+      {
+        "command": "pathref.explorer.wsl",
+        "title": "%command.wsl%",
+        "category": "PathRef"
+      },
+      {
+        "command": "pathref.explorer.tree",
+        "title": "%command.tree%",
+        "category": "PathRef"
+      },
+      {
+        "command": "pathref.copyGitRevision",
+        "title": "%command.revision%",
+        "category": "PathRef",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "pathref.copyGitInfo",
+        "title": "%command.gitInfo%",
+        "category": "PathRef",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "pathref.copyGitFiles",
+        "title": "%command.gitFiles%",
+        "category": "PathRef",
+        "enablement": "isWorkspaceTrusted"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "pathref.copy",
+        "key": "alt+p",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "pathref.copyWslPath",
+        "key": "alt+[",
+        "when": "editorTextFocus"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "pathref.editor",
+        "label": "PathRef for AI"
+      },
+      {
+        "id": "pathref.explorer",
+        "label": "PathRef for AI"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "pathref.editor",
+          "group": "9_cutcopypaste@10"
+        }
+      ],
+      "explorer/context": [
+        {
+          "submenu": "pathref.explorer",
+          "when": "resourceSet",
+          "group": "5_cutcopypaste@10"
+        }
+      ],
+      "pathref.editor": [
+        {
+          "command": "pathref.copy",
+          "group": "1_copy@1"
+        },
+        {
+          "command": "pathref.copyPath",
+          "group": "1_copy@2"
+        },
+        {
+          "command": "pathref.copyAnchor",
+          "group": "1_copy@3"
+        },
+        {
+          "command": "pathref.copyContext",
+          "group": "1_copy@4"
+        },
+        {
+          "command": "pathref.copyWslPath",
+          "group": "1_copy@5"
+        }
+      ],
+      "pathref.explorer": [
+        {
+          "command": "pathref.explorer.path",
+          "group": "1_copy@1"
+        },
+        {
+          "command": "pathref.explorer.tree",
+          "group": "1_copy@2"
+        },
+        {
+          "command": "pathref.explorer.wsl",
+          "group": "1_copy@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "pathref.explorer.path",
+          "when": "false"
+        },
+        {
+          "command": "pathref.explorer.tree",
+          "when": "false"
+        },
+        {
+          "command": "pathref.explorer.wsl",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PathRef for AI",
+      "properties": {
+        "pathref.defaultAction": {
+          "type": "string",
+          "enum": [
+            "anchor",
+            "context",
+            "path"
+          ],
+          "default": "anchor",
+          "scope": "application",
+          "description": "%config.defaultAction%"
+        },
+        "pathref.includeSingleLineSelection": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "%config.includeSelection%"
+        },
+        "pathref.wrapStart": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "%config.wrapStart%"
+        },
+        "pathref.wrapEnd": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "%config.wrapEnd%"
+        },
+        "pathref.wrapper": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "%config.wrapper%"
+        },
+        "pathref.showNotification": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "%config.showNotification%"
+        },
+        "pathref.treeDepth": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 8,
+          "scope": "application",
+          "description": "%config.treeDepth%"
+        },
+        "pathref.treeMaxNodes": {
+          "type": "integer",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 500,
+          "scope": "application",
+          "description": "%config.treeMaxNodes%"
+        },
+        "pathref.gitMaxCommitsPerRepo": {
+          "type": "integer",
+          "default": 100,
+          "minimum": 10,
+          "maximum": 500,
+          "scope": "application",
+          "description": "%config.gitMaxCommits%"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-electron": "^2.5.0",
+    "@vscode/vsce": "^3.6.0",
+    "typescript": "~5.9.0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "command.copy": "复制 AI 引用",
+  "command.path": "复制 AI 路径",
+  "command.anchor": "复制 AI 锚点",
+  "command.context": "复制 AI 上下文",
+  "command.wsl": "复制 AI 路径（WSL）",
+  "command.tree": "复制 AI 目录树",
+  "command.revision": "复制 Git 修订号",
+  "command.gitInfo": "复制 Git 提交详情",
+  "command.gitFiles": "复制 Git 变更文件",
+  "config.defaultAction": "在编辑器里按 Alt+P 时默认执行的动作。",
+  "config.includeSelection": "复制路径或 WSL 路径时，附带单行选区文本；多行选区只复制行号。",
+  "config.wrapStart": "在每个非空白输出行的开头添加包裹符。",
+  "config.wrapEnd": "在每个非空白输出行的末尾添加包裹符。",
+  "config.wrapper": "包裹符。留空时，中文界面使用中文逗号，其他界面使用英文逗号。",
+  "config.showNotification": "复制成功后显示通知。",
+  "config.treeDepth": "单目录摘要展开的最大深度。",
+  "config.treeMaxNodes": "目录树最多显示的节点数。",
+  "config.gitMaxCommits": "每个仓库从引用可达的最近提交中最多加载多少条。"
+}
