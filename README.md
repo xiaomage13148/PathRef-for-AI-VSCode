@@ -11,7 +11,9 @@ Code 实现，不依赖 IDEA、uTools 或 AI 扩展。
 code --install-extension .\pathref-for-ai-0.2.0.vsix
 ```
 
-此版本是本地 VSIX，未发布到 Marketplace。Git 功能依赖扩展宿主的 `PATH` 中可用的 Git，只在受信任的工作区启用；不会运行
+扩展 ID：`xiaomage13148.pathref-for-ai`。
+
+Git 功能依赖扩展宿主的 `PATH` 中可用的 Git，只在受信任的工作区启用；不会运行
 `fetch` 或 `push`。
 
 | 入口                       | 功能                                |

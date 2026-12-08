@@ -2,7 +2,7 @@
   "name": "pathref-for-ai",
   "displayName": "PathRef for AI",
   "description": "Copy absolute paths, source anchors, directory trees and Git references for AI.",
-  "publisher": "pathref-local",
+  "publisher": "xiaomage13148",
   "version": "0.2.0",
   "license": "MIT",
   "engines": {
@@ -28,7 +28,7 @@
     "test": "npm run compile && node --test test/core.test.cjs test/git.test.cjs",
     "test:host": "npm run compile && node test/run-host.cjs",
     "vscode:prepublish": "npm run compile",
-    "package": "vsce package --no-dependencies --allow-missing-repository"
+    "package": "vsce package --no-dependencies"
   },
   "contributes": {
     "commands": [
@@ -283,5 +283,21 @@
     "@vscode/test-electron": "^2.5.0",
     "@vscode/vsce": "^3.6.0",
     "typescript": "~5.9.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaomage13148/PathRef-for-AI-VSCode.git"
+  },
+  "homepage": "https://github.com/xiaomage13148/PathRef-for-AI-VSCode#readme",
+  "bugs": {
+    "url": "https://github.com/xiaomage13148/PathRef-for-AI-VSCode/issues"
+  },
+  "keywords": [
+    "copy path",
+    "absolute path",
+    "code reference",
+    "git",
+    "wsl",
+    "ai"
+  ]
 }
