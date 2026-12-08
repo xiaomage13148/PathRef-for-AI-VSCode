@@ -1,4 +1,6 @@
 {
+  "command.explorerPath": "Copy Explorer Paths",
+  "command.explorerWsl": "Copy Explorer Paths (WSL)",
   "command.copy": "Copy AI",
   "command.path": "Copy AI Path",
   "command.anchor": "Copy AI Anchor",

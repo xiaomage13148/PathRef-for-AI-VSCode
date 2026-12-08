@@ -8,7 +8,7 @@ Code 实现，不依赖 IDEA、uTools 或 AI 扩展。
 要求 VS Code Desktop 1.100+。从 VSIX 安装：在扩展视图右上角 `…` 选择「从 VSIX 安装」，或运行：
 
 ```powershell
-code --install-extension .\pathref-for-ai-0.1.0.vsix
+code --install-extension .\pathref-for-ai-0.2.0.vsix
 ```
 
 此版本是本地 VSIX，未发布到 Marketplace。Git 功能依赖扩展宿主的 `PATH` 中可用的 Git，只在受信任的工作区启用；不会运行
@@ -19,8 +19,12 @@ code --install-extension .\pathref-for-ai-0.1.0.vsix
 | 编辑器 `Alt+P`              | 默认复制 AI 锚点，也可设为路径或多行上下文           |
 | 编辑器 `Alt+[`              | 复制编辑器的 WSL 路径，选中代码时附带行号           |
 | 编辑器右键 → PathRef for AI   | 复制路径、锚点、上下文或 WSL 路径               |
+| 资源管理器 `Alt+P` | 复制选中文件或文件夹的绝对路径，支持多选 |
+| 资源管理器 `Alt+[` | 复制所选项目的 WSL 路径，支持多选 |
 | 资源管理器右键 → PathRef for AI | 复制选中文件或目录的绝对路径、WSL 路径或目录树；支持多选    |
 | 命令面板 → `PathRef`         | 复制 Git 修订号 / 提交详情 / 变更文件，或执行编辑器命令 |
+
+资源管理器快捷键仅在本地工作区的文件树聚焦时生效，不影响编辑器的 `Alt+P` 默认动作。它们借用 VS Code 的原生路径复制命令，再统一加目录末尾 `/` 和配置的包裹符。Remote–WSL / SSH 等远程工作区继续使用右键菜单。
 
 ## 输出示例
 

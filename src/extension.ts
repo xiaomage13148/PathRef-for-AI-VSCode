@@ -6,6 +6,7 @@ import {directoryTree, selectionTree} from './tree';
 import type {Change, Commit} from './git';
 import {changedFiles, gitFilesText, gitInfoText, gitRoot, listCommits, revisionText} from './git';
 import {platform} from './platform';
+import {copyExplorerShortcut} from './explorerShortcut';
 
 interface BuiltinGit {
     getAPI(version: 1): { repositories: { rootUri: vscode.Uri }[] };
@@ -79,6 +80,30 @@ async function fromExplorer(mode: 'path' | 'tree' | 'wsl', resource?: vscode.Uri
         return copy(text);
     }
     await copy(selectionTree(entries, limit));
+}
+
+let explorerShortcutRunning = false;
+
+async function fromExplorerShortcut(wsl: boolean): Promise<void> {
+    if (explorerShortcutRunning || vscode.env.remoteName || !vscode.workspace.workspaceFolders?.length) {
+        return;
+    }
+    explorerShortcutRunning = true;
+    try {
+        const result = await copyExplorerShortcut(platform, wsl, async path => {
+            const uri = vscode.Uri.file(path);
+            if (!vscode.workspace.getWorkspaceFolder(uri)) {
+                throw new Error('VS Code did not copy a path inside this workspace.');
+            }
+            return Boolean((await vscode.workspace.fs.stat(uri)).type & vscode.FileType.Directory);
+        }, copy);
+        if (result === 'unavailable') {
+            void vscode.window.showWarningMessage(tr('PathRef: Select a file or folder in Explorer, or use its context menu.',
+                'PathRef：请在资源管理器选中文件或目录，或使用右键菜单。'));
+        }
+    } finally {
+        explorerShortcutRunning = false;
+    }
 }
 
 async function repositoryRoots(): Promise<string[]> {
@@ -194,6 +219,8 @@ export function activate(context: vscode.ExtensionContext): void {
     register('copyWslPath', uri => fromEditor('wsl', uri));
     register('explorer.path', (uri, selection) => fromExplorer('path', uri, selection));
     register('explorer.wsl', (uri, selection) => fromExplorer('wsl', uri, selection));
+    register('explorer.shortcut.path', () => fromExplorerShortcut(false));
+    register('explorer.shortcut.wsl', () => fromExplorerShortcut(true));
     register('explorer.tree', (uri, selection) => fromExplorer('tree', uri, selection));
     register('copyGitRevision', () => fromGit('revision'));
     register('copyGitInfo', () => fromGit('info'));

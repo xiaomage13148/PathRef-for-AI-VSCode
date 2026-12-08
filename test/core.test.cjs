@@ -54,3 +54,49 @@ test('directory preview respects depth and node cap and avoids symlink recursion
         }, (dir, name) => `${dir}/${name}`);
     assert.equal(tree, '/demo/\n├─ link/\n├─ src/\n└─ readme\n... (+more omitted)');
 });
+
+const {copyExplorerShortcut} = require('../out/explorerShortcut');
+const {tmpdir} = require('node:os');
+const {join} = require('node:path');
+
+function shortcutFixture(nativeCopy, initial = 'previous text') {
+    let clipboardText = initial;
+    const writeClipboard = async text => { clipboardText = text; };
+    return {
+        readClipboard: async () => clipboardText,
+        writeClipboard,
+        copyNativePath: async fallback => nativeCopy(fallback, writeClipboard),
+    };
+}
+
+test('Explorer shortcut formats single directory and mixed multiple selections', async () => {
+    const file = join(tmpdir(), 'demo with spaces', '中文.ts');
+    const directory = join(tmpdir(), 'demo with spaces', 'folder');
+    for (const paths of [[directory], [file, directory, file]]) {
+        const io = shortcutFixture((_, write) => write(paths.join('\r\n')));
+        const result = await copyExplorerShortcut(io, true, async path => path === directory, io.writeClipboard);
+        assert.equal(result, 'copied');
+        assert.equal(await io.readClipboard(), [...new Set(paths)].map(path => absolutePath(path, path === directory, true)).join('\n'));
+    }
+});
+
+test('Explorer shortcut never uses the active editor: no native write or explicit fallback restores the previous text', async () => {
+    for (const nativeCopy of [async () => {}, async (fallback, write) => write(fallback)]) {
+        const io = shortcutFixture(nativeCopy);
+        const result = await copyExplorerShortcut(io, false, () => assert.fail('no selection should be inspected'),
+            () => assert.fail('nothing should be copied'));
+        assert.equal(result, 'unavailable');
+        assert.equal(await io.readClipboard(), 'previous text');
+    }
+});
+
+test('Explorer shortcut leaves newer clipboard text untouched during path validation', async () => {
+    const file = join(tmpdir(), 'test.txt');
+    const io = shortcutFixture((_, write) => write(file));
+    const result = await copyExplorerShortcut(io, false, async () => {
+        await io.writeClipboard('copied meanwhile');
+        return false;
+    }, () => assert.fail('new clipboard text should not be replaced'));
+    assert.equal(result, 'interrupted');
+    assert.equal(await io.readClipboard(), 'copied meanwhile');
+});

@@ -1,4 +1,6 @@
 {
+  "command.explorerPath": "复制资源管理器路径",
+  "command.explorerWsl": "复制资源管理器路径（WSL）",
   "command.copy": "复制 AI 引用",
   "command.path": "复制 AI 路径",
   "command.anchor": "复制 AI 锚点",

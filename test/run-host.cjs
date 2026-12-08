@@ -12,7 +12,7 @@ async function main() {
             vscodeExecutablePath: process.env.VSCODE_EXECUTABLE_PATH || undefined,
             extensionDevelopmentPath: resolve(__dirname, '..'), extensionTestsPath: join(__dirname, 'host.cjs'),
             extensionTestsEnv: {PATHREF_TEST_FIXTURE: fixture},
-            launchArgs: ['--user-data-dir', join(temp, 'profile'), '--extensions-dir', join(temp, 'extensions'),
+            launchArgs: [fixture, '--user-data-dir', join(temp, 'profile'), '--extensions-dir', join(temp, 'extensions'),
                 '--skip-welcome', '--skip-release-notes', '--disable-workspace-trust', '--disable-gpu']
         });
     } finally {

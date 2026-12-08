@@ -10,6 +10,7 @@ exports.run = async function () {
     const root = process.env.PATHREF_TEST_FIXTURE;
     assert.ok(root);
     let symbols;
+    const {readClipboard, copyNativePath} = platform;
     const nativePick = platform.pick;
     const clipboard = await vscode.env.clipboard.readText();
     const nativeWrite = platform.writeClipboard;
@@ -66,6 +67,43 @@ exports.run = async function () {
         assert.equal(await copy('pathref.explorer.path', uri, [uri, dirUri]), `${absolute}\n${absolutePath(src, true)}`);
         assert.equal(await copy('pathref.explorer.tree', dirUri, [dirUri]), `${absolutePath(src, true)}\n└─ one.txt`);
         assert.equal(await copy('pathref.explorer.tree', uri, [uri, dirUri]), `${absolutePath(root, true)}\n├─ src/\n└─ example.pathreftest`);
+        let shortcutClipboard = 'previous clipboard contents';
+        platform.readClipboard = async () => shortcutClipboard;
+        platform.writeClipboard = async text => { shortcutClipboard = text; };
+        platform.copyNativePath = async () => { shortcutClipboard = [file, src].join('\r\n'); };
+        // The editor remains open; the shortcut uses only the native Explorer result, not its anchor.
+        await cfg.update('wrapper', '，', true);
+        await cfg.update('wrapEnd', true, true);
+        await vscode.commands.executeCommand('pathref.explorer.shortcut.path');
+        assert.equal(shortcutClipboard, `${absolute}，\n${absolutePath(src, true)}，`);
+        await cfg.update('wrapEnd', false, true);
+        await vscode.commands.executeCommand('pathref.explorer.shortcut.wsl');
+        assert.equal(shortcutClipboard, `${absolutePath(file, false, true)}\n${absolutePath(src, true, true)}`);
+        const beforeEmpty = shortcutClipboard;
+        platform.copyNativePath = async fallback => { shortcutClipboard = fallback; };
+        await vscode.commands.executeCommand('pathref.explorer.shortcut.path');
+        assert.equal(shortcutClipboard, beforeEmpty);
+        platform.readClipboard = readClipboard;
+        platform.writeClipboard = hasNativeClipboard ? nativeWrite : async text => { captured = text; };
+        platform.copyNativePath = copyNativePath;
+        if (hasNativeClipboard) {
+            for (const [item, expected] of [[dirUri, absolutePath(src, true)], [uri, absolute]]) {
+                // The built-in reveal command selects an actual Explorer row and focuses the tree.
+                await vscode.commands.executeCommand('revealInExplorer', item);
+                assert.equal(await copy('pathref.explorer.shortcut.path'), expected);
+            }
+            await vscode.commands.executeCommand('revealInExplorer', dirUri);
+            await vscode.commands.executeCommand('list.collapseAllToFocus');
+            await vscode.commands.executeCommand('list.expandSelectionDown');
+            const mixed = await copy('pathref.explorer.shortcut.path');
+            assert.deepEqual(mixed.split('\n').sort(), [absolutePath(src, true), absolute].sort());
+            const wslMixed = await copy('pathref.explorer.shortcut.wsl');
+            assert.deepEqual(wslMixed.split('\n').sort(), [absolutePath(src, true, true), absolutePath(file, false, true)].sort());
+            await vscode.window.showTextDocument(doc);
+            await vscode.env.clipboard.writeText('keep when Explorer is not focused');
+            assert.equal(await copy('pathref.explorer.shortcut.path'), 'keep when Explorer is not focused');
+            console.log('PathRef native Explorer clipboard bridge passed: files, folders, mixed multi-selection, WSL formatting, and no tree focus.');
+        }
         const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
         const git = (...args) => execFileSync('git', ['-c', 'commit.gpgsign=false', '-c', 'user.name=PathRef Test',
             '-c', 'user.email=pathref@example.test', ...args], {
@@ -89,6 +127,9 @@ exports.run = async function () {
     } finally {
         symbols?.dispose();
         platform.pick = nativePick;
+        platform.readClipboard = readClipboard;
+        platform.copyNativePath = copyNativePath;
+        platform.writeClipboard = nativeWrite;
         await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
         if (hasNativeClipboard) {
             await vscode.env.clipboard.writeText(clipboard);
