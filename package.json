@@ -3,7 +3,7 @@
   "displayName": "PathRef for AI",
   "description": "Copy absolute paths, source anchors, directory trees and Git references for AI.",
   "publisher": "xiaomage13148",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "engines": {
     "vscode": "^1.100.0"
